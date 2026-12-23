@@ -1,1 +1,82 @@
-
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Project banao
+        run: |
+          mkdir app && cd app && mkdir www
+          cp ../index.html www/
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7
+          echo '{"appId":"com.revenge.neet","appName":"REVENGE","webDir":"www","android":{"adjustMarginsForEdgeToEdge":"force"}}' > capacitor.config.json
+          npx cap add android
+      - name: Fixed signing key
+        run: |
+          mkdir -p ~/.android
+          base64 -d > ~/.android/debug.keystore <<'KEY'
+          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
+          KEY
+      - name: APK build
+        run: cd app/android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: REVENGE-apk
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
